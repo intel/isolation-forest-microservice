@@ -16,7 +16,7 @@ WHITE        := $(shell tput -Txterm setaf 7)
 RESET := $(shell tput -Txterm sgr0)
 
 os := $(shell uname -s)
-arch := $(shell uname -p)
+arch := $(shell uname -m)
 date := $(shell date)
 
 echo:
@@ -28,9 +28,9 @@ else
 endif
 
 install_deps:
-	@printf "${LIGHTPURPLE}Installing Go 1.24.6 64-bit...${RESET}\n"
-	wget https://golang.org/dl/go1.24.6.linux-amd64.tar.gz
-	tar -C /usr/local -xzf go1.24.6.linux-amd64.tar.gz
+	@printf "${LIGHTPURPLE}Installing Go 1.26.5 64-bit...${RESET}\n"
+	wget https://go.dev/dl/go1.26.5.linux-amd64.tar.gz
+	tar -C /usr/local -xzf go1.26.5.linux-amd64.tar.gz
 	@echo "export PATH=$$PATH:/usr/local/go/bin" >> ~/.bashrc
 	exec $$SHELL
 
@@ -39,7 +39,7 @@ build_linux: start_build clean
 ifeq ($(arch),x86_64)
 	@printf "\t${PURPLE}Building for Linux 64-bit...${RESET}\n"
 	cd isoforest_microservice/src; \
-	GOOS=linux GOARCH=amd64 go build -trimpath -mod=readonly -gcflags="all=-spectre=all -N -l" -asmflags="all=-spectre=all" -ldflags="all=-s -w" -o ../../bin/isoforest_server.run main.go
+	GOOS=linux GOARCH=amd64 go build -trimpath -mod=readonly -gcflags="all=-spectre=index -N -l" -ldflags="all=-s -w" -o ../../bin/isoforest_server.run main.go
 
 	@printf "\t${GREEN}Linux 64 build completed.${RESET}\n"
 endif
@@ -48,7 +48,7 @@ endif
 build_linux_container: start_build clean
 ifeq ($(arch),x86_64)
 	@printf "\t${PURPLE}Building for Linux 64-bit...${RESET}\n"
-	GOOS=linux GOARCH=amd64 go build -trimpath -mod=readonly -gcflags="all=-spectre=all -N -l" -asmflags="all=-spectre=all" -ldflags="all=-s -w" -o /app/bin/isoforest_server.run main.go
+	GOOS=linux GOARCH=amd64 go build -trimpath -mod=readonly -gcflags="all=-spectre=index -N -l" -ldflags="all=-s -w" -o /app/bin/isoforest_server.run main.go
 
 	@printf "\t${GREEN}Linux 64 build completed.${RESET}\n"
 endif
@@ -122,7 +122,7 @@ help:
 	@printf "\t${GREEN}Build and run the server.${RESET} Usage: make ${YELLOW}<Target>${RESET}\n Targets:\n"
 	@printf "\t${BLUE}compile_assets${RESET}: compiles assets and configuration files for bundling with the binary. Necessary for single-binary distribution.\n"
 	@printf "\t${BLUE}full_build${RESET}: Runs a full build. Builds for ARM64, Linux x86_64, runs the testing suite, generates profiles and test binaries.\n"
-	@printf "\t${BLUE}install_deps${RESET}: attempts to install Go 1.23.3.\n"
+	@printf "\t${BLUE}install_deps${RESET}: attempts to install Go 1.26.5.\n"
 	@printf "\t${BLUE}echo${RESET}: checks for make and go\n"
 	@printf "\t${BLUE}run_tests${RESET}: runs the Go test suite, creating CPU, Memory, and Test profiles and a Test Coverage HTML report. Note that this is computationally expensive.\n"
 	@printf "\t${BLUE}run${RESET}: run the server with default settings. Serves the server on ${GREEN}localhost:8080${RESET}. If using an external device to access, use the server's ip address instead of localhost.\n"

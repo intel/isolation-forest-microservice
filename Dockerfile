@@ -16,7 +16,7 @@ RUN make install_deps
 COPY ./isoforest_microservice ./isoforest_microservice
 # Build API Server
 WORKDIR /app/isoforest_microservice/src
-RUN 	GOOS=linux GOARCH=amd64 go build -trimpath -mod=readonly -gcflags="all=-spectre=all -N -l" -asmflags="all=-spectre=all" -ldflags="all=-s -w" -o /app/bin/isoforest_server.run main.go
+RUN 	GOOS=linux GOARCH=amd64 go build -trimpath -mod=readonly -gcflags="all=-spectre=index -N -l" -ldflags="all=-s -w" -o /app/bin/isoforest_server.run main.go
 # Run API Server
 RUN useradd -ms /bin/bash go_user
 USER go_user
